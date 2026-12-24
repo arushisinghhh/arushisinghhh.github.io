@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open Loops</title>
+<meta name="description" content="A free, no-login pond for your open loops. Every follow-up, project and to-do floats up as a duck, koi or lotus. The most urgent ones swim to the front. Check them off, snooze them, or pick your one thing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--panel:#121d45;--line:#24326a;--ink:#eef1ff;--mute:#a9b3dc;--red:#e8452c;--yel:#f7e463;--teal:#4fc1c6;--blue:#3b4fd8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 64px}
+h1{font:800 clamp(32px,6vw,52px)/1.05 "Red Hat Display",sans-serif;margin:0 0 6px}
+h2{font:700 18px/1.2 "Red Hat Display",sans-serif;margin:0;display:flex;gap:10px;align-items:center}
+.sub{color:var(--mute);margin:0 0 16px;max-width:62ch}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mute);font-size:14px}
+.legend b{color:var(--ink);font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.pondwrap{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);margin-bottom:8px;background:#0e1d4a}
+#pond{display:block;width:100%;height:auto;touch-action:manipulation}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--mute);font-size:14px;margin:0 0 20px}
+.key svg{vertical-align:middle;margin-right:4px}
+#calm{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:var(--ink);font:600 18px "Red Hat Display";padding:20px;pointer-events:none}
+#pop{position:absolute;display:none;z-index:2;width:min(300px,calc(100% - 16px));background:var(--ink);color:var(--bg);border-radius:14px;padding:12px;box-shadow:0 10px 30px #0009;transform:translate(-50%,calc(-100% - 10px))}
+#pop .pt{font-weight:600;overflow-wrap:anywhere;margin:0 28px 2px 0}
+#pop .pm{font-size:14px;color:#3a4473;margin:0 0 10px}
+#pop .pb{display:flex;flex-wrap:wrap;gap:6px}
+#pop button{color:var(--bg);border-color:#b9c0e3;min-height:40px;font-size:14px;padding:6px 12px;border-radius:10px}
+#pop button.ok{background:#0b1433;color:var(--ink);border-color:#0b1433}
+#pop .x{position:absolute;top:4px;right:4px;border:0;min-width:40px}
+form{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:12px;margin-bottom:22px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=text],input[type=date],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+#t{flex:1 1 260px}#w{flex:0 1 180px}
+textarea{width:100%;min-height:90px;font-size:14px}
+button,.chip{font:inherit;font-size:15px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--yel);color:#0b1433;border-color:var(--yel);font-weight:600;border-radius:10px;padding:8px 20px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.lab{color:var(--mute);font-size:14px;margin-right:4px}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:18px}
+.tabs button{flex:none}
+section{margin:0 0 22px}
+section h2 .n{color:var(--mute);font:500 15px "Red Hat Text"}
+ul{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
+li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:8px 0 8px 8px;border-bottom:1px solid var(--line);border-left:4px solid var(--c,transparent)}
+li input[type=checkbox]{width:24px;height:24px;margin:10px;accent-color:var(--teal);cursor:pointer}
+.tt{font-weight:500;overflow-wrap:anywhere}
+.meta{color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.tag{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.acts{display:flex;gap:4px}
+.acts button{min-height:40px;min-width:44px;padding:4px 10px;font-size:14px;border-radius:8px;color:var(--mute)}
+.empty{color:var(--mute);padding:14px 0;margin:0}
+details{margin:0 0 14px}
+details summary{cursor:pointer;color:var(--mute);min-height:44px;display:flex;align-items:center}
+.done .tt{text-decoration:line-through;color:var(--mute)}
+#note{color:var(--yel);font-size:15px;min-height:1.5em;margin:0 0 8px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:none;gap:12px;align-items:center;box-shadow:0 8px 30px #0008;max-width:calc(100% - 32px);z-index:3}
+#toast button{color:var(--bg);border-color:var(--bg);min-height:40px}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:16px;margin-top:30px}
+/* pond creatures */
+.it{cursor:pointer;outline:none}
+.it:focus-visible .hit{stroke:var(--teal);stroke-width:4}
+.it.sel .hit{stroke:var(--yel);stroke-width:4}
+.hit{fill:transparent}
+.bob{transform-box:fill-box;transform-origin:center;animation:bob 3.2s ease-in-out infinite}
+.koi .bob{animation:swim 4.6s ease-in-out infinite}
+.bob.enter{animation:drop .7s ease-out,bob 3.2s .7s ease-in-out infinite}
+.koi .bob.enter{animation:drop .7s ease-out,swim 4.6s .7s ease-in-out infinite}
+.ring{transform-box:fill-box;transform-origin:center}
+.ring.over{animation:pulse 1.6s ease-out infinite}
+.ring.today{animation:pulse 2.6s ease-out infinite}
+.lbl{fill:var(--ink);paint-order:stroke;stroke:#0b1433;stroke-width:5px;stroke-linejoin:round;font-family:"Red Hat Text",sans-serif;font-weight:500;pointer-events:none}
+.bob.fly{animation:fly .7s ease-in forwards}
+.bob.dive{animation:dive .7s ease-in forwards}
+.bob.bloom{animation:bloom .7s ease-out forwards}
+.waves path{animation:drift 9s ease-in-out infinite alternate}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@keyframes swim{25%{transform:translateX(10px) rotate(3deg)}75%{transform:translateX(-10px) rotate(-3deg)}}
+@keyframes pulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+@keyframes drop{0%{transform:translateY(-60px);opacity:0}70%{transform:translateY(4px);opacity:1}100%{transform:none}}
+@keyframes fly{to{transform:translate(140px,-220px) rotate(-20deg);opacity:0}}
+@keyframes dive{to{transform:translateY(24px) scale(.2);opacity:0}}
+@keyframes bloom{50%{transform:scale(1.5)}to{transform:scale(1.9);opacity:0}}
+@keyframes drift{to{transform:translateX(40px)}}
+@media(max-width:600px){li{grid-template-columns:44px minmax(0,1fr)}.acts{grid-column:2}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Open Loops</h1>
+<p class="sub">For brains with too many tabs open. Drop every follow-up, project and to-do in the pond. The most urgent ones swim to the front, so you always know what's next.</p>
+
+<div class="top">
+  <div class="legend" id="legend"></div>
+  <button type="button" id="one" class="go">Pick my one thing</button>
+</div>
+<p id="note" role="status"></p>
+<div class="pondwrap" id="wrap">
+  <svg id="pond" role="group" aria-label="Pond of open loops. Front of the pond is most urgent."></svg>
+  <div id="calm">Calm water.<br>Add a loop below and something will float up.</div>
+  <div id="pop" role="dialog" aria-label="Loop details"></div>
+</div>
+<div class="key" id="key"></div>
+
+<form id="add" autocomplete="off">
+  <div class="row">
+    <input type="text" id="t" placeholder="What's the loop? e.g. Text Sam back about Friday" aria-label="Task" required maxlength="200">
+    <input type="text" id="w" placeholder="Who (optional)" aria-label="Who it involves" maxlength="80">
+  </div>
+  <div class="row" id="kinds"><span class="lab">Type</span></div>
+  <div class="row" id="dues"><span class="lab">Due</span>
+    <input type="date" id="d" aria-label="Pick a date">
+  </div>
+  <div class="row"><button class="go" type="submit">Drop it in the pond</button></div>
+</form>
+
+<div class="tabs" id="tabs" role="toolbar" aria-label="Filter by type"></div>
+<div id="list"></div>
+<details><summary>Done recently</summary><ul id="done"></ul></details>
+<details><summary>Back up or move to another device</summary>
+  <p class="sub">Your loops live only in this browser. Copy a backup, then paste it here on another device or browser.</p>
+  <div class="row"><button type="button" id="copy">Copy backup</button></div>
+  <p></p>
+  <textarea id="bk" aria-label="Paste a backup here" placeholder="Paste a backup here"></textarea>
+  <div class="row"><button type="button" id="restore">Restore from backup</button></div>
+</details>
+
+<footer>Free to use. No account, no tracking: everything stays in your browser. This is a planning tool, not medical advice. If you think you might have ADHD, a doctor or psychologist can assess it.</footer>
+</main>
+<div id="toast" role="status"><span id="tmsg"></span><button id="undo" type="button">Undo</button></div>
+
+<script>
+{
+const KEY="openloops.v1";
+const KINDS=[["followup","Follow up","Duck"],["ongoing","Keep working","Koi"],["todo","To do","Lotus"]];
+const KL=Object.fromEntries(KINDS.map(k=>[k[0],k[1]]));
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const nextMon=()=>{const t=today();return add(t,((8-t.getDay())%7)||7)};
+const hash=s=>{let x=7;for(const c of s)x=(x*31+c.charCodeAt(0))|0;return Math.abs(x)};
+const calm=matchMedia("(prefers-reduced-motion: reduce)");
+const DUES=[["Today",()=>ymd(today())],["Tomorrow",()=>ymd(add(today(),1))],["Next Mon",()=>ymd(nextMon())],["In 2 weeks",()=>ymd(add(today(),14))],["Someday",()=>""]];
+// back of pond to front
+const GROUPS=[["some","Someday","#6b78b0",.2,.62],["later","Later","var(--blue)",.36,.74],["week","Next 7 days","var(--teal)",.52,.86],["today","Today","var(--yel)",.68,1],["over","Overdue","var(--red)",.84,1.12]];
+const LIST_ORDER=["over","today","week","later","some"];
+
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));return Array.isArray(v)?v.filter(i=>i&&typeof i.title==="string"&&i.id):[]}catch{return[]}};
+let items=load(),kind="followup",due=DUES[0][1](),filter="all",undoSnap=null,tTimer,popId=null,seen=new Set(items.map(i=>i.id)),first=true;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items));$("note").textContent=""}catch{$("note").textContent="This browser isn't saving (private mode?). Your loops will vanish when you close the tab."}};
+addEventListener("storage",e=>{if(e.key===KEY){items=load();render()}});
+
+$("kinds").insertAdjacentHTML("beforeend",KINDS.map(([k,l])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k===kind}">${l}</button>`).join(""));
+$("d").insertAdjacentHTML("beforebegin",DUES.map(([l],i)=>`<button type="button" class="chip" data-due="${i}" aria-pressed="${i===0}">${l}</button>`).join(""));
+$("tabs").innerHTML=[["all","All"],...KINDS].map(([k,l])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${k==="all"}">${l}</button>`).join("");
+
+const press=(box,sel,el)=>box.querySelectorAll(sel).forEach(b=>b.setAttribute("aria-pressed",b===el));
+$("kinds").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;kind=b.dataset.k;press($("kinds"),"[data-k]",b)};
+$("dues").onclick=e=>{const b=e.target.closest("[data-due]");if(!b)return;due=DUES[b.dataset.due][1]();$("d").value="";press($("dues"),"[data-due]",b)};
+$("d").onchange=()=>{if($("d").value){due=$("d").value;press($("dues"),"[data-due]",null)}};
+$("tabs").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;filter=b.dataset.f;press($("tabs"),"[data-f]",b);closePop();render()};
+
+const group=it=>{if(!it.due)return"some";const t=ymd(today());if(it.due<t)return"over";if(it.due===t)return"today";return it.due<=ymd(add(today(),7))?"week":"later"};
+const G=k=>GROUPS.find(g=>g[0]===k);
+const dueLabel=s=>{if(!s)return"No date";const n=Math.round((parse(s)-today())/864e5);if(n===0)return"Today";if(n===1)return"Tomorrow";if(n===-1)return"Yesterday";if(n<0)return`${-n} days late`;return parse(s).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})};
+const byUrgency=(a,b)=>(a.due||"9999").localeCompare(b.due||"9999")||(a.created||0)-(b.created||0);
+const openItems=()=>items.filter(i=>i.status!=="done");
+const shownItems=()=>openItems().filter(i=>filter==="all"||i.kind===filter);
+
+/* creatures, centred on 0,0, about 90 units wide */
+const DUCK=`<ellipse cx="0" cy="26" rx="36" ry="5" fill="#fff" opacity=".12"/><path d="M-30 4 L-44 -10 L-36 10 Z" fill="#e0bb2f"/><ellipse cx="0" cy="8" rx="32" ry="17" fill="#f2d14b"/><path d="M-14 6 q14 -12 28 0 q-14 9 -28 0" fill="#e0bb2f"/><circle cx="20" cy="-12" r="13" fill="#f2d14b"/><path d="M31 -14 L45 -10 L31 -6 Z" fill="#f08a24"/><circle cx="23" cy="-15" r="2.4" fill="#0b1433"/>`;
+const KOI=`<ellipse cx="0" cy="0" rx="44" ry="14" fill="#4fc1c6" opacity=".14"/><path d="M-30 0 L-48 -15 L-43 0 L-48 15 Z" fill="#e8452c" opacity=".9"/><path d="M-34 0 C-20 -17 18 -17 32 0 C18 17 -20 17 -34 0Z" fill="#f4f1ea"/><ellipse cx="-6" cy="-4" rx="9" ry="5" fill="#e8452c"/><ellipse cx="12" cy="4" rx="6" ry="4" fill="#e8452c"/><path d="M-4 10 l-8 9 l12 -6z" fill="#f4f1ea" opacity=".8"/><circle cx="24" cy="-3" r="2.2" fill="#0b1433"/>`;
+const LOTUS=`<g transform="scale(1 .42)"><path d="M0 0 L36 -8 A37 37 0 1 0 36 8 Z" fill="#3f9b5a"/><path d="M0 0 L36 -8 A37 37 0 0 0 -30 -22" fill="none" stroke="#2f7d47" stroke-width="3"/></g><g transform="translate(0 -6)"><ellipse cx="-13" cy="-4" rx="7" ry="15" transform="rotate(-40 -13 -4)" fill="#f6a5c0"/><ellipse cx="13" cy="-4" rx="7" ry="15" transform="rotate(40 13 -4)" fill="#f6a5c0"/><ellipse cx="-6" cy="-10" rx="6" ry="16" transform="rotate(-14 -6 -10)" fill="#f9bdd2"/><ellipse cx="6" cy="-10" rx="6" ry="16" transform="rotate(14 6 -10)" fill="#f9bdd2"/><ellipse cx="0" cy="-13" rx="6" ry="17" fill="#fcd3e1"/><circle cx="0" cy="-2" r="4" fill="#f7e463"/></g>`;
+const ART={followup:DUCK,ongoing:KOI,todo:LOTUS};
+const LEAVE={followup:"fly",ongoing:"dive",todo:"bloom"};
+const CLS={followup:"duck",ongoing:"koi",todo:"lotus"};
+$("key").innerHTML=KINDS.map(([k,l,a])=>`<span><svg width="34" height="26" viewBox="-50 -30 100 60" aria-hidden="true">${ART[k]}</svg>${a} = ${l}</span>`).join("")+`<span>Front of the pond = most urgent</span>`;
+
+let pos={},VW=1000,VH=520,S=1;
+function drawPond(){
+  const W=$("wrap").clientWidth||1000,narrow=W<640;
+  VW=narrow?560:1000;VH=narrow?600:520;S=W/VW;
+  const per=narrow?4:7,m=narrow?46:70,mult=narrow?1.15:1,maxCh=narrow?14:22;
+  const svg=$("pond");svg.setAttribute("viewBox",`0 0 ${VW} ${VH}`);
+  const focusId=document.activeElement?.closest?.(".it")?.dataset.id;
+  const shown=shownItems();pos={};
+  let out=`<defs><linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1a45"/><stop offset="1" stop-color="#134a78"/></linearGradient><radialGradient id="mn" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#eef1ff" stop-opacity=".35"/><stop offset="1" stop-color="#eef1ff" stop-opacity="0"/></radialGradient></defs>
+  <rect width="${VW}" height="${VH}" fill="url(#wt)"/>
+  <ellipse cx="${VW*.8}" cy="${VH*.1}" rx="${VW*.12}" ry="${VH*.05}" fill="url(#mn)"/>
+  <g class="waves" fill="none" stroke="#4fc1c6" stroke-opacity=".16" stroke-width="2">${GROUPS.map(g=>`<path d="M-60 ${g[3]*VH+30} q60 -8 120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0"/>`).join("")}</g>
+  <g stroke="#2f7d47" stroke-width="4" stroke-linecap="round" fill="none" opacity=".8"><path d="M14 ${VH} q-4 -90 10 -160"/><path d="M30 ${VH} q6 -70 -4 -120"/><path d="M${VW-18} ${VH} q6 -100 -8 -170"/><path d="M${VW-34} ${VH} q-6 -60 6 -110"/></g>
+  ${GROUPS.map(g=>`<text x="${VW-14}" y="${g[3]*VH+40}" text-anchor="end" fill="#a9b3dc" opacity=".55" font-size="${Math.max(13,12/S)}" font-family="Red Hat Text">${g[1]}</text>`).join("")}`;
+  for(const [k,,c,fy,sc] of GROUPS){
+    const lane=shown.filter(i=>group(i)===k).sort(byUrgency);
+    const fit=lane.slice(0,per*2),extra=lane.length-fit.length;
+    fit.forEach((it,idx)=>{
+      const row=idx<per?0:1,inRow=row?fit.length-per:Math.min(per,fit.length),i=row?idx-per:idx;
+      const step=(VW-2*m)/inRow,h=hash(it.id);
+      const x=m+(i+.5)*step+(row?step*.25:0)+(h%24-12);
+      const y=fy*VH-(row?26*sc:0)+(h%10-5);
+      const s=sc*mult*(row?.92:1);pos[it.id]={x,y:y-30*s};
+      const fs=Math.max(14*s,12.5/S);
+      const t=it.title.length>maxCh?it.title.slice(0,maxCh-1)+"…":it.title;
+      const isNew=!first&&!seen.has(it.id);
+      out+=`<g class="it ${CLS[it.kind]||"lotus"}${popId===it.id?" sel":""}" data-id="${esc(it.id)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(`${it.title}. ${KL[it.kind]||"To do"}. ${dueLabel(it.due)}.`)}">
+        ${k==="over"||k==="today"?`<ellipse class="ring ${k}" cx="0" cy="${16*s}" rx="${50*s}" ry="${12*s}" fill="none" stroke="${c}" stroke-width="3"/>`:""}
+        <rect class="hit" x="${-52*s}" y="${-42*s}" width="${104*s}" height="${84*s}" rx="${16*s}"/>
+        <g class="bob${isNew?" enter":""}" style="animation-delay:-${(h%30)/10}s"><g transform="scale(${s.toFixed(3)})">${ART[it.kind]||LOTUS}</g></g>
+        <text class="lbl" y="${(38*s+fs*.9).toFixed(1)}" text-anchor="middle" font-size="${fs.toFixed(1)}">${esc(t)}</text></g>`;
+    });
+    if(extra>0)out+=`<text x="${m}" y="${fy*VH+44}" fill="#eef1ff" font-size="${Math.max(13,12/S)}" font-family="Red Hat Text">+${extra} more in the list below</text>`;
+  }
+  svg.innerHTML=out;
+  shown.forEach(i=>seen.add(i.id));first=false;
+  $("calm").style.display=shown.length?"none":"grid";
+  if(focusId){svg.querySelector(`.it[data-id="${CSS.escape(focusId)}"]`)?.focus()}
+  if(popId){pos[popId]?placePop():closePop()}
+}
+
+function placePop(){
+  const p=pos[popId],pop=$("pop"),W=$("wrap").clientWidth;
+  const left=Math.min(Math.max(p.x*S,Math.min(150,W/2)),W-Math.min(150,W/2));
+  pop.style.left=left+"px";
+  const top=p.y*S;
+  if(top<170){pop.style.top=(top+110*S)+"px";pop.style.transform="translate(-50%,0)"}
+  else{pop.style.top=top+"px";pop.style.transform=""}
+}
+function openPop(id){
+  const it=items.find(i=>i.id===id);if(!it)return;
+  popId=id;const pop=$("pop");
+  pop.innerHTML=`<button type="button" class="x" data-a="close" aria-label="Close">✕</button><p class="pt"></p><p class="pm"></p>
+  <div class="pb"><button type="button" class="ok" data-a="done">Done</button><button type="button" data-a="d1">Tomorrow</button><button type="button" data-a="w1">Monday</button><button type="button" data-a="del">Delete</button></div>`;
+  pop.querySelector(".pt").textContent=it.title;
+  pop.querySelector(".pm").textContent=[KL[it.kind]||"To do",it.who?"with "+it.who:"",dueLabel(it.due)].filter(Boolean).join(" · ");
+  pop.style.display="block";placePop();
+  document.querySelectorAll("#pond .it").forEach(g=>g.classList.toggle("sel",g.dataset.id===id));
+  pop.querySelector(".ok").focus();
+}
+function closePop(refocus){
+  const id=popId;popId=null;$("pop").style.display="none";
+  document.querySelectorAll("#pond .it.sel").forEach(g=>g.classList.remove("sel"));
+  if(refocus&&id)$("pond").querySelector(`.it[data-id="${CSS.escape(id)}"]`)?.focus();
+}
+
+$("pond").addEventListener("click",e=>{const g=e.target.closest(".it");if(!g){closePop();return}popId===g.dataset.id?closePop():openPop(g.dataset.id)});
+$("pond").addEventListener("keydown",e=>{const g=e.target.closest(".it");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openPop(g.dataset.id)}});
+$("pop").addEventListener("click",e=>{const a=e.target.closest("[data-a]")?.dataset.a;if(!a)return;if(a==="close"){closePop(true);return}const id=popId;closePop();act(id,a,true)});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&popId)closePop(true)});
+document.addEventListener("click",e=>{if(popId&&!e.target.closest("#wrap,#one"))closePop()});
+
+function row(it,done){
+  const g=G(group(it));
+  return `<li class="${done?"done":""}" style="--c:${done?"transparent":g[2]}" data-id="${esc(it.id)}">
+  <input type="checkbox" ${done?"checked":""} aria-label="Mark ${esc(it.title)} ${done?"not done":"done"}">
+  <div><div class="tt">${esc(it.title)}</div><div class="meta"><span class="tag">${esc(KL[it.kind]||"To do")}</span>${it.who?`<span>with ${esc(it.who)}</span>`:""}<span>${esc(done?"Done "+dueLabel(it.doneOn||"").toLowerCase():dueLabel(it.due))}</span></div></div>
+  <div class="acts">${done?`<button type="button" data-a="del">Delete</button>`:`<button type="button" data-a="d1" title="Snooze to tomorrow">+1d</button><button type="button" data-a="w1" title="Snooze to next Monday">Mon</button><button type="button" data-a="del" title="Delete">Delete</button>`}</div></li>`;
+}
+
+function render(){
+  const open=openItems(),done=items.filter(i=>i.status==="done").sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,25);
+  const counts=Object.fromEntries(GROUPS.map(g=>[g[0],0]));open.forEach(i=>counts[group(i)]++);
+  $("legend").innerHTML=LIST_ORDER.map(k=>{const g=G(k);return`<span><span class="dot" style="background:${g[2]}"></span>${g[1]} <b>${counts[k]}</b></span>`}).join("");
+  const shown=shownItems();
+  const html=LIST_ORDER.map(k=>{const l=G(k)[1],rs=shown.filter(i=>group(i)===k).sort(byUrgency);return rs.length?`<section><h2>${l} <span class="n">${rs.length}</span></h2><ul>${rs.map(r=>row(r,false)).join("")}</ul></section>`:""}).join("");
+  $("list").innerHTML=html||`<p class="empty">${open.length?"Nothing of this type.":"Clear head. Add the first thing nagging at you above."}</p>`;
+  $("done").innerHTML=done.map(r=>row(r,true)).join("")||`<li><span></span><span class="empty">Nothing checked off yet.</span></li>`;
+  drawPond();
+}
+
+function toast(msg){$("tmsg").textContent=msg;$("toast").style.display="flex";clearTimeout(tTimer);tTimer=setTimeout(()=>{$("toast").style.display="none";undoSnap=null},6000)}
+$("undo").onclick=()=>{if(undoSnap){items=undoSnap;undoSnap=null;save();render()}$("toast").style.display="none"};
+const snap=()=>{undoSnap=items.map(i=>({...i}))};
+const patch=(id,p)=>{items=items.map(i=>i.id===id?{...i,...p}:i)};
+
+async function act(id,a,fromPond){
+  const it=items.find(i=>i.id===id);if(!it)return;
+  if((a==="done"||a==="toggle"&&it.status!=="done")&&!calm.matches){
+    const b=$("pond").querySelector(`.it[data-id="${CSS.escape(id)}"] .bob`);
+    if(b){b.classList.add(LEAVE[it.kind]||"bloom");await new Promise(r=>setTimeout(r,650))}
+  }
+  snap();
+  if(a==="toggle"&&it.status==="done"){patch(id,{status:"open",doneAt:null,doneOn:null});toast("Back in the pond.")}
+  else if(a==="done"||a==="toggle"){patch(id,{status:"done",doneAt:Date.now(),doneOn:ymd(today())});toast(["Nice. Loop closed.","One less tab open.","Done and dusted.","Look at you go."][hash(id)%4])}
+  else if(a==="d1"){patch(id,{due:ymd(add(today(),1))});toast("Snoozed to tomorrow.")}
+  else if(a==="w1"){patch(id,{due:ymd(nextMon())});toast("Snoozed to Monday.")}
+  else if(a==="del"){items=items.filter(i=>i.id!==id);toast("Deleted.")}
+  save();render();
+}
+
+$("list").addEventListener("click",e=>{
+  const li=e.target.closest("li[data-id]");if(!li)return;
+  if(e.target.type==="checkbox")act(li.dataset.id,"toggle");
+  else if(e.target.dataset.a)act(li.dataset.id,e.target.dataset.a);
+});
+$("done").addEventListener("click",e=>{
+  const li=e.target.closest("li[data-id]");if(!li)return;
+  if(e.target.type==="checkbox")act(li.dataset.id,"toggle");
+  else if(e.target.dataset.a==="del")act(li.dataset.id,"del");
+});
+
+$("add").onsubmit=e=>{
+  e.preventDefault();
+  const title=$("t").value.trim();if(!title)return;
+  const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+  items.push({id,title,who:$("w").value.trim(),kind,due,status:"open",created:Date.now()});
+  save();$("t").value="";$("w").value="";$("t").focus();render();
+};
+
+$("one").onclick=()=>{
+  const open=openItems().sort((a,b)=>{const r=k=>LIST_ORDER.indexOf(group(k));return r(a)-r(b)||(a.kind==="followup"?-1:0)-(b.kind==="followup"?-1:0)||byUrgency(a,b)});
+  if(!open.length){$("note").textContent="Nothing in the pond. Do a 5-minute brain dump: everything nagging at you goes in.";return}
+  if(filter!=="all"){filter="all";press($("tabs"),"[data-f]",$("tabs").querySelector('[data-f="all"]'));render()}
+  const it=open[0];
+  $("note").textContent=`Your one thing: ${it.title}. Just start the first two minutes.`;
+  $("wrap").scrollIntoView({behavior:calm.matches?"auto":"smooth",block:"nearest"});
+  openPop(it.id);
+};
+
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(items));toast("Backup copied. Paste it somewhere safe.")}catch{$("bk").value=JSON.stringify(items);$("bk").select();toast("Select all and copy the text in the box.")}};
+$("restore").onclick=()=>{
+  try{const v=JSON.parse($("bk").value);if(!Array.isArray(v))throw 0;
+    const clean=v.filter(i=>i&&typeof i.title==="string"&&i.id).map(i=>({id:String(i.id),title:i.title.slice(0,200),who:String(i.who||"").slice(0,80),kind:KL[i.kind]?i.kind:"todo",due:/^\d{4}-\d{2}-\d{2}$/.test(i.due||"")?i.due:"",status:i.status==="done"?"done":"open",created:+i.created||Date.now(),doneAt:+i.doneAt||null,doneOn:i.doneOn||null}));
+    snap();const ids=new Set(clean.map(i=>i.id));items=[...items.filter(i=>!ids.has(i.id)),...clean];save();render();$("bk").value="";toast(`Restored ${clean.length} loops.`);
+  }catch{$("note").textContent="That backup didn't read. Paste the whole thing you copied."}
+};
+
+const ro=new ResizeObserver(()=>drawPond());ro.observe($("wrap"));
+setInterval(()=>{if(!popId&&document.visibilityState==="visible")render()},60000);
+render();
+}
+</script>
+</body>
+</html>
