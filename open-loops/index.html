@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Open Loops</title>
-<meta name="description" content="A free, no-login pond for your open loops. Every follow-up, project and to-do floats up as a duck, koi or lotus. The most urgent ones swim to the front. Check them off, snooze them, or pick your one thing.">
+<meta name="description" content="A free, no-login pond for your open loops, built for ADHD, autistic and AuDHD brains. Every follow-up, project and to-do floats up as a duck, koi or lotus. The most urgent ones swim to the front. Check them off, snooze them, or pick your one thing.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
@@ -35,7 +35,7 @@ h2{font:700 18px/1.2 "Red Hat Display",sans-serif;margin:0;display:flex;gap:10px
 form{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:12px;margin-bottom:22px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 input[type=text],input[type=date],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
-#t{flex:1 1 260px}#w{flex:0 1 180px}
+#t{flex:1 1 260px}
 textarea{width:100%;min-height:90px;font-size:14px}
 button,.chip{font:inherit;font-size:15px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -87,40 +87,72 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding
 @keyframes dive{to{transform:translateY(24px) scale(.2);opacity:0}}
 @keyframes bloom{50%{transform:scale(1.5)}to{transform:scale(1.9);opacity:0}}
 @keyframes drift{to{transform:translateX(40px)}}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 16px;align-items:flex-end;margin-bottom:8px}
+.today{color:var(--yel);font:600 17px/1.3 "Red Hat Display",sans-serif;margin:0}
+.comfort{display:flex;gap:8px;flex-wrap:wrap}
+.comfort .chip{font-size:14px}
+#pv{color:var(--mute);font-size:15px;margin:0}#pv:empty{display:none}@media(hover:none){.kbd{display:none}}
+#pv b{color:var(--ink);font-weight:600}
+.hint{color:var(--mute);font-size:13px;margin:0}
+form details{margin:0}
+form details .row{margin-top:8px}
+.tbar{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;margin-bottom:18px}
+.tbar .tabs{margin:0}
+#catch{display:none;font-size:14px;border-color:var(--red)}
+#pop label{font-size:13px;color:#3a4473;display:block;margin-bottom:2px}
+#pop input{width:100%;color:#0b1433;background:#fff;border-color:#b9c0e3;margin-bottom:8px}
+#pop .pm{margin-top:-4px}
+html.calm .bob,html.calm .ring,html.calm .waves path{animation:none!important}
+html.big body{font-size:18.5px}
+html.big .meta,html.big .legend,html.big .key,html.big #pv,html.big .hint,html.big footer,html.big .lab{font-size:16.5px}
+html.big button,html.big .chip{font-size:17px}
 @media(max-width:600px){li{grid-template-columns:44px minmax(0,1fr)}.acts{grid-column:2}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-<h1>Open Loops</h1>
-<p class="sub">For brains with too many tabs open. Drop every follow-up, project and to-do in the pond. The most urgent ones swim to the front, so you always know what's next.</p>
+<div class="hd">
+  <div><h1>Open Loops</h1><p class="today" id="today"></p></div>
+  <div class="comfort" role="group" aria-label="Comfort settings">
+    <button type="button" class="chip" id="calmBtn" aria-pressed="false">Calm motion</button>
+    <button type="button" class="chip" id="bigBtn" aria-pressed="false">Bigger text</button>
+  </div>
+</div>
+<p class="sub">Built for busy brains: ADHD, autistic, AuDHD, or just overloaded. Type it in plain words. The most urgent things float to the front of the pond.</p>
+
+<form id="add" autocomplete="off">
+  <label for="t" class="lab">What's on your mind?</label>
+  <div class="row">
+    <input type="text" id="t" placeholder="e.g. Text @Sam back tomorrow" required maxlength="200">
+    <button class="go" type="submit">Add</button>
+  </div>
+  <p id="pv" aria-live="polite"></p>
+  <details id="more"><summary>Change the type or date yourself</summary>
+    <div class="row" id="kinds"><span class="lab">Type</span></div>
+    <div class="row" id="dues"><span class="lab">Due</span>
+      <input type="date" id="d" aria-label="Pick a date">
+    </div>
+  </details>
+  <p class="hint">Words like today, tomorrow, by Friday or next week set the date. @Name or "with Name" sets who it's with.<span class="kbd"> Press N anywhere to jump back here.</span></p>
+</form>
 
 <div class="top">
   <div class="legend" id="legend"></div>
-  <button type="button" id="one" class="go">Pick my one thing</button>
+  <div class="row"><button type="button" id="catch">Move all past due to today</button><button type="button" id="one" class="go">Pick my one thing</button></div>
 </div>
 <p id="note" role="status"></p>
 <div class="pondwrap" id="wrap">
   <svg id="pond" role="group" aria-label="Pond of open loops. Front of the pond is most urgent."></svg>
-  <div id="calm">Calm water.<br>Add a loop below and something will float up.</div>
+  <div id="calm">Calm water.<br>Add a loop above and something will float up.</div>
   <div id="pop" role="dialog" aria-label="Loop details"></div>
 </div>
 <div class="key" id="key"></div>
 
-<form id="add" autocomplete="off">
-  <div class="row">
-    <input type="text" id="t" placeholder="What's the loop? e.g. Text Sam back about Friday" aria-label="Task" required maxlength="200">
-    <input type="text" id="w" placeholder="Who (optional)" aria-label="Who it involves" maxlength="80">
-  </div>
-  <div class="row" id="kinds"><span class="lab">Type</span></div>
-  <div class="row" id="dues"><span class="lab">Due</span>
-    <input type="date" id="d" aria-label="Pick a date">
-  </div>
-  <div class="row"><button class="go" type="submit">Drop it in the pond</button></div>
-</form>
-
-<div class="tabs" id="tabs" role="toolbar" aria-label="Filter by type"></div>
+<div class="tbar">
+  <div class="tabs" id="tabs" role="toolbar" aria-label="Filter by type"></div>
+  <button type="button" class="chip" id="focusBtn" aria-pressed="false">Just today</button>
+</div>
 <div id="list"></div>
 <details><summary>Done recently</summary><ul id="done"></ul></details>
 <details><summary>Back up or move to another device</summary>
@@ -131,15 +163,16 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding
   <div class="row"><button type="button" id="restore">Restore from backup</button></div>
 </details>
 
-<footer>Free to use. No account, no tracking: everything stays in your browser. This is a planning tool, not medical advice. If you think you might have ADHD, a doctor or psychologist can assess it.</footer>
+<footer>Free to use. No account, no tracking: everything stays in your browser. This is a planning tool, not medical advice. If you think you might be ADHD or autistic, a doctor or psychologist can assess it.</footer>
 </main>
 <div id="toast" role="status"><span id="tmsg"></span><button id="undo" type="button">Undo</button></div>
 
 <script>
 {
-const KEY="openloops.v1";
+const KEY="openloops.v1",PKEY="openloops.prefs";
 const KINDS=[["followup","Follow up","Duck"],["ongoing","Keep working","Koi"],["todo","To do","Lotus"]];
 const KL=Object.fromEntries(KINDS.map(k=>[k[0],k[1]]));
+const KA=Object.fromEntries(KINDS.map(k=>[k[0],k[2]]));
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -148,33 +181,85 @@ const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const nextMon=()=>{const t=today();return add(t,((8-t.getDay())%7)||7)};
 const hash=s=>{let x=7;for(const c of s)x=(x*31+c.charCodeAt(0))|0;return Math.abs(x)};
-const calm=matchMedia("(prefers-reduced-motion: reduce)");
+const sysCalm=matchMedia("(prefers-reduced-motion: reduce)");
 const DUES=[["Today",()=>ymd(today())],["Tomorrow",()=>ymd(add(today(),1))],["Next Mon",()=>ymd(nextMon())],["In 2 weeks",()=>ymd(add(today(),14))],["Someday",()=>""]];
 // back of pond to front
-const GROUPS=[["some","Someday","#6b78b0",.2,.62],["later","Later","var(--blue)",.36,.74],["week","Next 7 days","var(--teal)",.52,.86],["today","Today","var(--yel)",.68,1],["over","Overdue","var(--red)",.84,1.12]];
+const GROUPS=[["some","Someday","#6b78b0",.2,.62],["later","Later","var(--blue)",.36,.74],["week","Next 7 days","var(--teal)",.52,.86],["today","Today","var(--yel)",.68,1],["over","Past due","var(--red)",.84,1.12]];
 const LIST_ORDER=["over","today","week","later","some"];
 
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));return Array.isArray(v)?v.filter(i=>i&&typeof i.title==="string"&&i.id):[]}catch{return[]}};
-let items=load(),kind="followup",due=DUES[0][1](),filter="all",undoSnap=null,tTimer,popId=null,seen=new Set(items.map(i=>i.id)),first=true;
+let prefs={calm:false,big:false,focus:false};
+try{prefs={...prefs,...JSON.parse(localStorage.getItem(PKEY)||"{}")}}catch{}
+let items=load(),kind="todo",due=ymd(today()),manualKind=false,manualDue=false,filter="all",undoSnap=null,tTimer,popId=null,seen=new Set(items.map(i=>i.id)),first=true;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items));$("note").textContent=""}catch{$("note").textContent="This browser isn't saving (private mode?). Your loops will vanish when you close the tab."}};
+const savePrefs=()=>{try{localStorage.setItem(PKEY,JSON.stringify(prefs))}catch{}};
+const noMotion=()=>sysCalm.matches||prefs.calm;
 addEventListener("storage",e=>{if(e.key===KEY){items=load();render()}});
+
+function applyPrefs(){
+  document.documentElement.classList.toggle("calm",prefs.calm);
+  document.documentElement.classList.toggle("big",prefs.big);
+  $("calmBtn").setAttribute("aria-pressed",prefs.calm);
+  $("bigBtn").setAttribute("aria-pressed",prefs.big);
+  $("focusBtn").setAttribute("aria-pressed",prefs.focus);
+}
+$("calmBtn").onclick=()=>{prefs.calm=!prefs.calm;savePrefs();applyPrefs()};
+$("bigBtn").onclick=()=>{prefs.big=!prefs.big;savePrefs();applyPrefs();render()};
+$("focusBtn").onclick=()=>{prefs.focus=!prefs.focus;savePrefs();applyPrefs();closePop();render()};
 
 $("kinds").insertAdjacentHTML("beforeend",KINDS.map(([k,l])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k===kind}">${l}</button>`).join(""));
 $("d").insertAdjacentHTML("beforebegin",DUES.map(([l],i)=>`<button type="button" class="chip" data-due="${i}" aria-pressed="${i===0}">${l}</button>`).join(""));
 $("tabs").innerHTML=[["all","All"],...KINDS].map(([k,l])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${k==="all"}">${l}</button>`).join("");
 
 const press=(box,sel,el)=>box.querySelectorAll(sel).forEach(b=>b.setAttribute("aria-pressed",b===el));
-$("kinds").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;kind=b.dataset.k;press($("kinds"),"[data-k]",b)};
-$("dues").onclick=e=>{const b=e.target.closest("[data-due]");if(!b)return;due=DUES[b.dataset.due][1]();$("d").value="";press($("dues"),"[data-due]",b)};
-$("d").onchange=()=>{if($("d").value){due=$("d").value;press($("dues"),"[data-due]",null)}};
+const syncChips=()=>{
+  press($("kinds"),"[data-k]",$("kinds").querySelector(`[data-k="${kind}"]`));
+  const i=DUES.findIndex(([,f])=>f()===due);
+  press($("dues"),"[data-due]",i>=0?$("dues").querySelector(`[data-due="${i}"]`):null);
+  $("d").value=i>=0?"":due;
+};
+$("kinds").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;kind=b.dataset.k;manualKind=true;syncChips();preview()};
+$("dues").onclick=e=>{const b=e.target.closest("[data-due]");if(!b)return;due=DUES[b.dataset.due][1]();manualDue=true;syncChips();preview()};
+$("d").onchange=()=>{if($("d").value){due=$("d").value;manualDue=true;syncChips();preview()}};
 $("tabs").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;filter=b.dataset.f;press($("tabs"),"[data-f]",b);closePop();render()};
+
+/* plain-words capture: pulls date, person and type out of what you type */
+const DAY3=["sun","mon","tue","wed","thu","fri","sat"];
+const FOLLOW=/\b(reply|respond|text|email|e-mail|call|ping|message|dm|follow[\s-]?up|thank|check in with|get back to|ask|remind)\b/i;
+const ONGOING=/\b(work on|keep|continue|practice|practise|learn|build|study|train|draft|write|research|plan)\b/i;
+function read(raw){
+  let t=" "+raw+" ",d=null,who="";
+  const take=(re,fn)=>{if(d!==null)return;const m=t.match(re);if(m){d=fn(m);t=t.replace(m[0]," ")}};
+  take(/\s(?:by |on |due )?(today|tonight|eod)\b/i,()=>ymd(today()));
+  take(/\s(?:by |on |due )?(tomorrow|tmrw|tmr)\b/i,()=>ymd(add(today(),1)));
+  take(/\s(?:by |on |due )?next week\b/i,()=>ymd(nextMon()));
+  take(/\s(someday|eventually|no rush)\b/i,()=>"");
+  take(/\s(?:(?:by|on|due|this|next) (sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tues|tue|wed|thurs|thur|thu|fri|sat)\b|(sunday|monday|tuesday|wednesday|thursday|friday|saturday)(?=\s*[.!?]?\s*$))/i,m=>{const w=(m[1]||m[2]).slice(0,3).toLowerCase(),idx=DAY3.indexOf(w),n=((idx-today().getDay()+7)%7)||7;return ymd(add(today(),n))});
+  const at=t.match(/@([A-Za-z][\w'-]*)/);
+  if(at){who=at[1];t=t.replace(at[0],at[1])}
+  else{const w=t.match(/\bwith ([A-Z][a-zA-Z'-]+)/);if(w)who=w[1]}
+  const title=t.replace(/\s+/g," ").replace(/\s+(by|on|due)\s*$/i,"").replace(/^[\s,.;:-]+|[\s,;:-]+$/g,"");
+  const k=FOLLOW.test(raw)?"followup":ONGOING.test(raw)?"ongoing":"todo";
+  return{title,due:d,who,kind:k};
+}
+function preview(){
+  const raw=$("t").value.trim();
+  if(!raw){$("pv").textContent="";return}
+  const r=read(raw);
+  if(!manualKind)kind=r.who&&r.kind==="todo"?"followup":r.kind;
+  if(!manualDue&&r.due!==null)due=r.due;
+  if(!manualDue&&r.due===null)due=ymd(today());
+  syncChips();
+  $("pv").innerHTML=`Adds a ${esc(KA[kind])}: <b>${esc(r.title||raw)}</b> · ${esc(KL[kind])}${r.who?` · with ${esc(r.who)}`:""} · ${esc(due?"due "+dueLabel(due).toLowerCase():"no date")}`;
+}
+$("t").addEventListener("input",preview);
 
 const group=it=>{if(!it.due)return"some";const t=ymd(today());if(it.due<t)return"over";if(it.due===t)return"today";return it.due<=ymd(add(today(),7))?"week":"later"};
 const G=k=>GROUPS.find(g=>g[0]===k);
-const dueLabel=s=>{if(!s)return"No date";const n=Math.round((parse(s)-today())/864e5);if(n===0)return"Today";if(n===1)return"Tomorrow";if(n===-1)return"Yesterday";if(n<0)return`${-n} days late`;return parse(s).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})};
+const dueLabel=s=>{if(!s)return"No date";const n=Math.round((parse(s)-today())/864e5);if(n===0)return"Today";if(n===1)return"Tomorrow";if(n===-1)return"Yesterday";if(n<0)return`${-n} days ago`;return parse(s).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})};
 const byUrgency=(a,b)=>(a.due||"9999").localeCompare(b.due||"9999")||(a.created||0)-(b.created||0);
 const openItems=()=>items.filter(i=>i.status!=="done");
-const shownItems=()=>openItems().filter(i=>filter==="all"||i.kind===filter);
+const shownItems=()=>openItems().filter(i=>(filter==="all"||i.kind===filter)&&(!prefs.focus||["over","today"].includes(group(i))));
 
 /* creatures, centred on 0,0, about 90 units wide */
 const DUCK=`<ellipse cx="0" cy="26" rx="36" ry="5" fill="#fff" opacity=".12"/><path d="M-30 4 L-44 -10 L-36 10 Z" fill="#e0bb2f"/><ellipse cx="0" cy="8" rx="32" ry="17" fill="#f2d14b"/><path d="M-14 6 q14 -12 28 0 q-14 9 -28 0" fill="#e0bb2f"/><circle cx="20" cy="-12" r="13" fill="#f2d14b"/><path d="M31 -14 L45 -10 L31 -6 Z" fill="#f08a24"/><circle cx="23" cy="-15" r="2.4" fill="#0b1433"/>`;
@@ -188,8 +273,8 @@ $("key").innerHTML=KINDS.map(([k,l,a])=>`<span><svg width="34" height="26" viewB
 let pos={},VW=1000,VH=520,S=1;
 function drawPond(){
   const W=$("wrap").clientWidth||1000,narrow=W<640;
-  VW=narrow?560:1000;VH=narrow?600:520;S=W/VW;
-  const per=narrow?4:7,m=narrow?46:70,mult=narrow?1.15:1,maxCh=narrow?14:22;
+  VW=narrow?560:1000;VH=narrow?620:580;S=W/VW;
+  const per=narrow?4:7,m=narrow?46:70,mult=narrow?1.15:1,maxCh=prefs.big?(narrow?12:18):(narrow?14:22),tm=prefs.big?1.2:1;
   const svg=$("pond");svg.setAttribute("viewBox",`0 0 ${VW} ${VH}`);
   const focusId=document.activeElement?.closest?.(".it")?.dataset.id;
   const shown=shownItems();pos={};
@@ -198,17 +283,17 @@ function drawPond(){
   <ellipse cx="${VW*.8}" cy="${VH*.1}" rx="${VW*.12}" ry="${VH*.05}" fill="url(#mn)"/>
   <g class="waves" fill="none" stroke="#4fc1c6" stroke-opacity=".16" stroke-width="2">${GROUPS.map(g=>`<path d="M-60 ${g[3]*VH+30} q60 -8 120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0 t120 0"/>`).join("")}</g>
   <g stroke="#2f7d47" stroke-width="4" stroke-linecap="round" fill="none" opacity=".8"><path d="M14 ${VH} q-4 -90 10 -160"/><path d="M30 ${VH} q6 -70 -4 -120"/><path d="M${VW-18} ${VH} q6 -100 -8 -170"/><path d="M${VW-34} ${VH} q-6 -60 6 -110"/></g>
-  ${GROUPS.map(g=>`<text x="${VW-14}" y="${g[3]*VH+40}" text-anchor="end" fill="#a9b3dc" opacity=".55" font-size="${Math.max(13,12/S)}" font-family="Red Hat Text">${g[1]}</text>`).join("")}`;
-  for(const [k,,c,fy,sc] of GROUPS){
+  ${GROUPS.map(g=>`<text x="${VW-14}" y="${g[3]*VH+40}" text-anchor="end" fill="#a9b3dc" opacity=".6" font-size="${Math.max(13,12/S)*tm}" font-family="Red Hat Text">${g[1]}</text>`).join("")}`;
+  for(const [gi,[k,,c,fy,sc]] of GROUPS.entries()){
     const lane=shown.filter(i=>group(i)===k).sort(byUrgency);
     const fit=lane.slice(0,per*2),extra=lane.length-fit.length;
     fit.forEach((it,idx)=>{
       const row=idx<per?0:1,inRow=row?fit.length-per:Math.min(per,fit.length),i=row?idx-per:idx;
       const step=(VW-2*m)/inRow,h=hash(it.id);
-      const x=m+(i+.5)*step+(row?step*.25:0)+(h%24-12);
+      const x=Math.min(VW-m,Math.max(m,m+(i+.5)*step+(row?step*.25:0)+(inRow>1?(gi%2?.22:-.22)*step:0)+(h%24-12)));
       const y=fy*VH-(row?26*sc:0)+(h%10-5);
       const s=sc*mult*(row?.92:1);pos[it.id]={x,y:y-30*s};
-      const fs=Math.max(14*s,12.5/S);
+      const fs=Math.max(14*s,12.5/S)*tm;
       const t=it.title.length>maxCh?it.title.slice(0,maxCh-1)+"…":it.title;
       const isNew=!first&&!seen.has(it.id);
       out+=`<g class="it ${CLS[it.kind]||"lotus"}${popId===it.id?" sel":""}" data-id="${esc(it.id)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(`${it.title}. ${KL[it.kind]||"To do"}. ${dueLabel(it.due)}.`)}">
@@ -217,35 +302,44 @@ function drawPond(){
         <g class="bob${isNew?" enter":""}" style="animation-delay:-${(h%30)/10}s"><g transform="scale(${s.toFixed(3)})">${ART[it.kind]||LOTUS}</g></g>
         <text class="lbl" y="${(38*s+fs*.9).toFixed(1)}" text-anchor="middle" font-size="${fs.toFixed(1)}">${esc(t)}</text></g>`;
     });
-    if(extra>0)out+=`<text x="${m}" y="${fy*VH+44}" fill="#eef1ff" font-size="${Math.max(13,12/S)}" font-family="Red Hat Text">+${extra} more in the list below</text>`;
+    if(extra>0)out+=`<text x="${m}" y="${fy*VH+44}" fill="#eef1ff" font-size="${Math.max(13,12/S)*tm}" font-family="Red Hat Text">+${extra} more in the list below</text>`;
   }
   svg.innerHTML=out;
   shown.forEach(i=>seen.add(i.id));first=false;
+  $("calm").innerHTML=openItems().length&&!shown.length?(prefs.focus?"Nothing due today.<br>Enjoy the calm, or turn off Just today.":"Nothing of this type."):"Calm water.<br>Add a loop above and something will float up.";
   $("calm").style.display=shown.length?"none":"grid";
   if(focusId){svg.querySelector(`.it[data-id="${CSS.escape(focusId)}"]`)?.focus()}
   if(popId){pos[popId]?placePop():closePop()}
 }
 
 function placePop(){
-  const p=pos[popId],pop=$("pop"),W=$("wrap").clientWidth;
-  const left=Math.min(Math.max(p.x*S,Math.min(150,W/2)),W-Math.min(150,W/2));
-  pop.style.left=left+"px";
+  const p=pos[popId],pop=$("pop"),W=$("wrap").clientWidth,half=Math.min(150,W/2);
+  pop.style.left=Math.min(Math.max(p.x*S,half),W-half)+"px";
   const top=p.y*S;
-  if(top<170){pop.style.top=(top+110*S)+"px";pop.style.transform="translate(-50%,0)"}
+  if(top<260){pop.style.top=(top+110*S)+"px";pop.style.transform="translate(-50%,0)"}
   else{pop.style.top=top+"px";pop.style.transform=""}
 }
 function openPop(id){
   const it=items.find(i=>i.id===id);if(!it)return;
   popId=id;const pop=$("pop");
-  pop.innerHTML=`<button type="button" class="x" data-a="close" aria-label="Close">✕</button><p class="pt"></p><p class="pm"></p>
-  <div class="pb"><button type="button" class="ok" data-a="done">Done</button><button type="button" data-a="d1">Tomorrow</button><button type="button" data-a="w1">Monday</button><button type="button" data-a="del">Delete</button></div>`;
-  pop.querySelector(".pt").textContent=it.title;
+  pop.innerHTML=`<button type="button" class="x" data-a="close" aria-label="Close">✕</button>
+  <label for="pe">Loop</label><input type="text" id="pe" maxlength="200">
+  <p class="pm"></p>
+  <label for="ps">Tiny first step (2 minutes or less)</label><input type="text" id="ps" maxlength="140" placeholder="e.g. Open the email thread">
+  <div class="pb"><button type="button" class="ok" data-a="done">Done</button><button type="button" data-a="d1">Move to tomorrow</button><button type="button" data-a="w1">Move to next Monday</button><button type="button" data-a="del">Delete</button></div>`;
+  $("pe").value=it.title;$("ps").value=it.step||"";
   pop.querySelector(".pm").textContent=[KL[it.kind]||"To do",it.who?"with "+it.who:"",dueLabel(it.due)].filter(Boolean).join(" · ");
+  const edit=(f,el)=>()=>{const v=el.value.trim();if(f==="title"&&!v){el.value=it.title;return}const cur=items.find(i=>i.id===id);if(!cur||(cur[f]||"")===v)return;patch(id,{[f]:v});save();drawPond();renderList()};
+  $("pe").addEventListener("change",edit("title",$("pe")));
+  $("ps").addEventListener("change",edit("step",$("ps")));
+  for(const el of[$("pe"),$("ps")])el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();el.dispatchEvent(new Event("change"));toast("Saved.",false)}});
   pop.style.display="block";placePop();
   document.querySelectorAll("#pond .it").forEach(g=>g.classList.toggle("sel",g.dataset.id===id));
-  pop.querySelector(".ok").focus();
+  pop.querySelector(it.step?".ok":"#ps").focus({preventScroll:true});
 }
 function closePop(refocus){
+  if(!popId)return;
+  for(const el of[$("pe"),$("ps")])el?.dispatchEvent(new Event("change"));
   const id=popId;popId=null;$("pop").style.display="none";
   document.querySelectorAll("#pond .it.sel").forEach(g=>g.classList.remove("sel"));
   if(refocus&&id)$("pond").querySelector(`.it[data-id="${CSS.escape(id)}"]`)?.focus();
@@ -253,45 +347,50 @@ function closePop(refocus){
 
 $("pond").addEventListener("click",e=>{const g=e.target.closest(".it");if(!g){closePop();return}popId===g.dataset.id?closePop():openPop(g.dataset.id)});
 $("pond").addEventListener("keydown",e=>{const g=e.target.closest(".it");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openPop(g.dataset.id)}});
-$("pop").addEventListener("click",e=>{const a=e.target.closest("[data-a]")?.dataset.a;if(!a)return;if(a==="close"){closePop(true);return}const id=popId;closePop();act(id,a,true)});
-addEventListener("keydown",e=>{if(e.key==="Escape"&&popId)closePop(true)});
+$("pop").addEventListener("click",e=>{const a=e.target.closest("[data-a]")?.dataset.a;if(!a)return;if(a==="close"){closePop(true);return}const id=popId;closePop();act(id,a)});
+addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&popId){closePop(true);return}
+  if((e.key==="n"||e.key==="N")&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.target.closest("input,textarea,select,[contenteditable]")){e.preventDefault();$("t").focus();$("t").scrollIntoView({block:"center",behavior:noMotion()?"auto":"smooth"})}
+});
 document.addEventListener("click",e=>{if(popId&&!e.target.closest("#wrap,#one"))closePop()});
 
 function row(it,done){
   const g=G(group(it));
   return `<li class="${done?"done":""}" style="--c:${done?"transparent":g[2]}" data-id="${esc(it.id)}">
   <input type="checkbox" ${done?"checked":""} aria-label="Mark ${esc(it.title)} ${done?"not done":"done"}">
-  <div><div class="tt">${esc(it.title)}</div><div class="meta"><span class="tag">${esc(KL[it.kind]||"To do")}</span>${it.who?`<span>with ${esc(it.who)}</span>`:""}<span>${esc(done?"Done "+dueLabel(it.doneOn||"").toLowerCase():dueLabel(it.due))}</span></div></div>
-  <div class="acts">${done?`<button type="button" data-a="del">Delete</button>`:`<button type="button" data-a="d1" title="Snooze to tomorrow">+1d</button><button type="button" data-a="w1" title="Snooze to next Monday">Mon</button><button type="button" data-a="del" title="Delete">Delete</button>`}</div></li>`;
+  <div><div class="tt">${esc(it.title)}</div><div class="meta"><span class="tag">${esc(KL[it.kind]||"To do")}</span>${it.who?`<span>with ${esc(it.who)}</span>`:""}<span>${esc(done?"Done "+dueLabel(it.doneOn||"").toLowerCase():dueLabel(it.due))}</span>${!done&&it.step?`<span>First step: ${esc(it.step)}</span>`:""}</div></div>
+  <div class="acts">${done?`<button type="button" data-a="del">Delete</button>`:`<button type="button" data-a="d1" title="Move to tomorrow">+1 day</button><button type="button" data-a="w1" title="Move to next Monday">Next Mon</button><button type="button" data-a="del" title="Delete">Delete</button>`}</div></li>`;
 }
 
-function render(){
+function renderList(){
   const open=openItems(),done=items.filter(i=>i.status==="done").sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,25);
   const counts=Object.fromEntries(GROUPS.map(g=>[g[0],0]));open.forEach(i=>counts[group(i)]++);
+  $("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
   $("legend").innerHTML=LIST_ORDER.map(k=>{const g=G(k);return`<span><span class="dot" style="background:${g[2]}"></span>${g[1]} <b>${counts[k]}</b></span>`}).join("");
+  $("catch").style.display=counts.over>1?"inline-block":"none";
   const shown=shownItems();
   const html=LIST_ORDER.map(k=>{const l=G(k)[1],rs=shown.filter(i=>group(i)===k).sort(byUrgency);return rs.length?`<section><h2>${l} <span class="n">${rs.length}</span></h2><ul>${rs.map(r=>row(r,false)).join("")}</ul></section>`:""}).join("");
-  $("list").innerHTML=html||`<p class="empty">${open.length?"Nothing of this type.":"Clear head. Add the first thing nagging at you above."}</p>`;
+  $("list").innerHTML=html||`<p class="empty">${open.length?(prefs.focus?"Nothing due today. Turn off Just today to see the rest.":"Nothing of this type."):"Clear head. Add the first thing nagging at you above."}</p>`;
   $("done").innerHTML=done.map(r=>row(r,true)).join("")||`<li><span></span><span class="empty">Nothing checked off yet.</span></li>`;
-  drawPond();
 }
+function render(){renderList();drawPond()}
 
-function toast(msg){$("tmsg").textContent=msg;$("toast").style.display="flex";clearTimeout(tTimer);tTimer=setTimeout(()=>{$("toast").style.display="none";undoSnap=null},6000)}
+function toast(msg,canUndo=true){$("tmsg").textContent=msg;$("undo").style.display=canUndo?"":"none";$("toast").style.display="flex";clearTimeout(tTimer);tTimer=setTimeout(()=>{$("toast").style.display="none";undoSnap=null},6000)}
 $("undo").onclick=()=>{if(undoSnap){items=undoSnap;undoSnap=null;save();render()}$("toast").style.display="none"};
 const snap=()=>{undoSnap=items.map(i=>({...i}))};
 const patch=(id,p)=>{items=items.map(i=>i.id===id?{...i,...p}:i)};
 
-async function act(id,a,fromPond){
+async function act(id,a){
   const it=items.find(i=>i.id===id);if(!it)return;
-  if((a==="done"||a==="toggle"&&it.status!=="done")&&!calm.matches){
+  if((a==="done"||a==="toggle"&&it.status!=="done")&&!noMotion()){
     const b=$("pond").querySelector(`.it[data-id="${CSS.escape(id)}"] .bob`);
     if(b){b.classList.add(LEAVE[it.kind]||"bloom");await new Promise(r=>setTimeout(r,650))}
   }
   snap();
   if(a==="toggle"&&it.status==="done"){patch(id,{status:"open",doneAt:null,doneOn:null});toast("Back in the pond.")}
   else if(a==="done"||a==="toggle"){patch(id,{status:"done",doneAt:Date.now(),doneOn:ymd(today())});toast(["Nice. Loop closed.","One less tab open.","Done and dusted.","Look at you go."][hash(id)%4])}
-  else if(a==="d1"){patch(id,{due:ymd(add(today(),1))});toast("Snoozed to tomorrow.")}
-  else if(a==="w1"){patch(id,{due:ymd(nextMon())});toast("Snoozed to Monday.")}
+  else if(a==="d1"){patch(id,{due:ymd(add(today(),1))});toast("Moved to tomorrow.")}
+  else if(a==="w1"){patch(id,{due:ymd(nextMon())});toast("Moved to next Monday.")}
   else if(a==="del"){items=items.filter(i=>i.id!==id);toast("Deleted.")}
   save();render();
 }
@@ -307,34 +406,48 @@ $("done").addEventListener("click",e=>{
   else if(e.target.dataset.a==="del")act(li.dataset.id,"del");
 });
 
+$("catch").onclick=()=>{
+  const t=ymd(today()),n=openItems().filter(i=>group(i)==="over").length;if(!n)return;
+  snap();items=items.map(i=>i.status!=="done"&&i.due&&i.due<t?{...i,due:t}:i);save();render();
+  toast(`Fresh start: ${n} loops moved to today.`);
+};
+
 $("add").onsubmit=e=>{
   e.preventDefault();
-  const title=$("t").value.trim();if(!title)return;
+  const raw=$("t").value.trim();if(!raw)return;
+  preview();const r=read(raw);
   const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
-  items.push({id,title,who:$("w").value.trim(),kind,due,status:"open",created:Date.now()});
-  save();$("t").value="";$("w").value="";$("t").focus();render();
+  items.push({id,title:r.title||raw,who:r.who,kind,due,status:"open",created:Date.now()});
+  save();$("t").value="";$("pv").textContent="";
+  manualKind=false;manualDue=false;kind="todo";due=ymd(today());syncChips();
+  $("t").focus();render();
+  toast(`Added to ${due?dueLabel(due).toLowerCase():"someday"}.`);
 };
 
 $("one").onclick=()=>{
   const open=openItems().sort((a,b)=>{const r=k=>LIST_ORDER.indexOf(group(k));return r(a)-r(b)||(a.kind==="followup"?-1:0)-(b.kind==="followup"?-1:0)||byUrgency(a,b)});
-  if(!open.length){$("note").textContent="Nothing in the pond. Do a 5-minute brain dump: everything nagging at you goes in.";return}
-  if(filter!=="all"){filter="all";press($("tabs"),"[data-f]",$("tabs").querySelector('[data-f="all"]'));render()}
+  if(!open.length){$("note").textContent="Nothing in the pond. Try a 5-minute brain dump: everything nagging at you goes in.";return}
+  let changed=false;
+  if(filter!=="all"){filter="all";press($("tabs"),"[data-f]",$("tabs").querySelector('[data-f="all"]'));changed=true}
+  if(prefs.focus&&!["over","today"].includes(group(open[0]))){prefs.focus=false;savePrefs();applyPrefs();changed=true}
+  if(changed)render();
   const it=open[0];
-  $("note").textContent=`Your one thing: ${it.title}. Just start the first two minutes.`;
-  $("wrap").scrollIntoView({behavior:calm.matches?"auto":"smooth",block:"nearest"});
+  $("note").textContent=it.step?`Your one thing: ${it.title}. Start with: ${it.step}.`:`Your one thing: ${it.title}. Add a tiny first step below, then do just that.`;
+  $("wrap").scrollIntoView({behavior:noMotion()?"auto":"smooth",block:"nearest"});
   openPop(it.id);
 };
 
-$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(items));toast("Backup copied. Paste it somewhere safe.")}catch{$("bk").value=JSON.stringify(items);$("bk").select();toast("Select all and copy the text in the box.")}};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(items));toast("Backup copied. Paste it somewhere safe.",false)}catch{$("bk").value=JSON.stringify(items);$("bk").select();toast("Select all and copy the text in the box.",false)}};
 $("restore").onclick=()=>{
   try{const v=JSON.parse($("bk").value);if(!Array.isArray(v))throw 0;
-    const clean=v.filter(i=>i&&typeof i.title==="string"&&i.id).map(i=>({id:String(i.id),title:i.title.slice(0,200),who:String(i.who||"").slice(0,80),kind:KL[i.kind]?i.kind:"todo",due:/^\d{4}-\d{2}-\d{2}$/.test(i.due||"")?i.due:"",status:i.status==="done"?"done":"open",created:+i.created||Date.now(),doneAt:+i.doneAt||null,doneOn:i.doneOn||null}));
+    const clean=v.filter(i=>i&&typeof i.title==="string"&&i.id).map(i=>({id:String(i.id),title:i.title.slice(0,200),who:String(i.who||"").slice(0,80),step:String(i.step||"").slice(0,140),kind:KL[i.kind]?i.kind:"todo",due:/^\d{4}-\d{2}-\d{2}$/.test(i.due||"")?i.due:"",status:i.status==="done"?"done":"open",created:+i.created||Date.now(),doneAt:+i.doneAt||null,doneOn:i.doneOn||null}));
     snap();const ids=new Set(clean.map(i=>i.id));items=[...items.filter(i=>!ids.has(i.id)),...clean];save();render();$("bk").value="";toast(`Restored ${clean.length} loops.`);
   }catch{$("note").textContent="That backup didn't read. Paste the whole thing you copied."}
 };
 
+applyPrefs();syncChips();
 const ro=new ResizeObserver(()=>drawPond());ro.observe($("wrap"));
-setInterval(()=>{if(!popId&&document.visibilityState==="visible")render()},60000);
+setInterval(()=>{if(!popId&&document.visibilityState==="visible"&&!document.activeElement?.closest("input,textarea"))render()},60000);
 render();
 }
 </script>
